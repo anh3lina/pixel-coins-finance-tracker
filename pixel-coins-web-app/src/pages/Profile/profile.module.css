@@ -1,0 +1,368 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.pageHeader {
+    padding: 20px 28px 16px;
+    border-bottom: 3px solid var(--border);
+    background: var(--bg2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.pageTitle {
+    font-size: 13px;
+    color: var(--text);
+}
+
+.pageSubtitle {
+    font-size: 7px;
+    color: var(--text2);
+    margin-top: 6px;
+    display: block;
+}
+
+.pageBody {
+    padding: 24px 28px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.pixelButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-family: 'Press Start 2P', monospace;
+    padding: 9px 14px;
+    font-size: 8px;
+    cursor: pointer;
+    border-bottom: 3px solid rgba(0, 0, 0, 0.3);
+    border-right: 3px solid rgba(0, 0, 0, 0.3);
+    transition: none;
+    white-space: nowrap;
+}
+
+.pixelButton svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+
+.pixelButton:hover {
+    background: #ff6070;
+    transform: translate(-1px, -1px);
+}
+
+.pixelButton:active {
+    transform: translate(1px, 1px);
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+}
+
+.pixelButtonGreen {
+    background: var(--green);
+    color: #0a2a1a;
+}
+
+.pixelButtonGreen:hover {
+    background: #7fffbf;
+}
+
+.pixelButtonAmber {
+    background: var(--accent2);
+    color: #2a1500;
+}
+
+.pixelButtonAmber:hover {
+    background: #ffc04a;
+}
+
+.pixelButtonSm {
+    font-size: 7px;
+    padding: 6px 10px;
+}
+
+.pixelButtonSm svg {
+    width: 10px;
+    height: 10px;
+}
+
+.pixelInput, .pixelSelect {
+    width: 100%;
+    background: var(--bg);
+    border: 3px solid var(--border);
+    color: var(--text);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 9px 10px;
+    outline: none;
+    display: block;
+    box-sizing: border-box;
+    appearance: none;
+}
+
+.pixelInput:focus, .pixelSelect:focus {
+    border-color: var(--accent4);
+}
+
+.formGroup {
+    margin-bottom: 16px;
+}
+
+.formLabel {
+    font-size: 7px;
+    color: var(--text2);
+    display: block;
+    margin-bottom: 7px;
+    letter-spacing: 1px;
+}
+
+.tabBar {
+    display: flex;
+    gap: 0;
+    border-bottom: 3px solid var(--border);
+    background: var(--bg2);
+    padding: 0 28px;
+}
+
+.tabBtn {
+    padding: 14px 18px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--text2);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tabBtn:hover {
+    color: var(--text);
+}
+
+.tabBtnActive {
+    color: var(--accent2);
+    border-bottom-color: var(--accent2);
+}
+
+.tabPanel {
+    display: none;
+}
+
+.tabPanelActive {
+    display: block;
+}
+
+.profileGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media(max-width: 800px) {
+    .profileGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.sectionCard {
+    background: var(--card);
+    border: 3px solid var(--border);
+    padding: 20px;
+}
+
+.sectionCardTitle {
+    font-size: 9px;
+    color: var(--accent4);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.avatarUploadArea {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    border: 3px dashed var(--border);
+    cursor: pointer;
+    text-align: center;
+}
+
+.avatarUploadArea:hover {
+    border-color: var(--accent4);
+}
+
+.avatarBig {
+    width: 72px;
+    height: 72px;
+    background: var(--accent4);
+    border: 3px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+}
+
+.avatarUploadArea p {
+    font-size: 7px;
+    color: var(--text2);
+    line-height: 1.8;
+}
+
+.avatarUploadArea span {
+    color: var(--text2);
+    font-size: 6px;
+}
+
+.dangerZone {
+    background: rgba(255, 107, 107, 0.05);
+    border: 3px solid rgba(255, 107, 107, 0.3);
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.dangerZoneTitle {
+    font-size: 8px;
+    color: var(--red);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dangerZone p {
+    font-size: 7px;
+    color: var(--text2);
+    margin-bottom: 12px;
+    line-height: 1.8;
+}
+
+/* CATEGORIES */
+.categoriesSplit {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media(max-width: 800px) {
+    .categoriesSplit {
+        grid-template-columns: 1fr;
+    }
+}
+
+.catList {
+    margin-top: 12px;
+}
+
+.catRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 2px solid var(--border);
+    margin-bottom: 4px;
+    background: var(--bg);
+}
+
+.catRow:hover {
+    background: var(--card2);
+}
+
+.catEmoji {
+    font-size: 16px;
+}
+
+.catName {
+    flex: 1;
+    font-size: 8px;
+}
+
+.catActions {
+    display: flex;
+    gap: 4px;
+}
+
+.iconBtn {
+    background: var(--bg2);
+    border: 2px solid var(--border);
+    color: var(--text2);
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.iconBtn:hover {
+    border-color: var(--accent4);
+    color: var(--accent4);
+}
+
+.iconBtnDanger:hover {
+    border-color: var(--red);
+    color: var(--red);
+}
+
+.iconBtnDisabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.tooltipWrap {
+    position: relative;
+}
+
+.tooltipWrap:hover .tooltip {
+    display: block;
+}
+
+.tooltip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    background: var(--bg2);
+    border: 2px solid var(--border);
+    color: var(--text2);
+    font-size: 7px;
+    padding: 6px 8px;
+    white-space: nowrap;
+    z-index: 10;
+    min-width: 180px;
+    text-align: left;
+}
+
+@media (max-width: 900px) {
+    .pageHeader {
+        padding: 16px 20px 14px;
+    }
+
+    .pageBody {
+        padding: 20px;
+    }
+    
+    .tabBar {
+        padding: 0 20px;
+    }
+}
