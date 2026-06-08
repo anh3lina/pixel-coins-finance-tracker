@@ -171,6 +171,12 @@
     gap: 7px;
 }
 
+.catEmoji {
+    font-size: 16px;
+    line-height: 1;
+    display: inline-block;
+}
+
 .catChip {
     display: inline-flex;
     align-items: center;

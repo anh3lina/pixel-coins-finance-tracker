@@ -1,14 +1,90 @@
+import { useState, useEffect, useCallback } from 'react';
 import styles from './transactions.module.css';
-import { mockTransactions } from './mockTransactions';
+import TransactionModal from '../../components/TransactionModal/TransactionModal';
+import { api, type Transaction, type Category } from '../../services/api';
 import { PenSquare, Trash, CreditCard, Plus } from 'pixelarticons/react';
-const formatAmount = (value: number) => {
-    const sign = value >= 0 ? '+' : '-';
-    const amount = Math.abs(value).toLocaleString('uk-UA');
+
+const formatAmount = (value: string | number) => {
+    const num = typeof value === 'string' ? parseFloat(value) : value;
+    const sign = num >= 0 ? '+' : '-';
+    const amount = Math.abs(num).toLocaleString('uk-UA');
     return `${sign}₴${amount}`;
 };
+
 const formatDate = (value: string) =>
     new Date(value).toLocaleDateString('uk-UA');
+
 export default function Transactions() {
+    const [transactions, setTransactions] = useState<Transaction[]>([]);
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+    const [deletingId, setDeletingId] = useState<string | null>(null);
+
+    const loadData = useCallback(async () => {
+        setIsLoading(true);
+        setError('');
+        try {
+            const [txs, cats] = await Promise.all([
+                api.getTransactions(),
+                api.getCategories(),
+            ]);
+            setTransactions(txs);
+            setCategories(cats);
+        } catch (e: any) {
+            setError(e.message ?? 'Помилка завантаження');
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
+
+    const handleOpenAdd = () => {
+        setEditingTx(null);
+        setIsModalOpen(true);
+    };
+
+    const handleOpenEdit = (tx: Transaction) => {
+        setEditingTx(tx);
+        setIsModalOpen(true);
+    };
+
+    const handleSaveTransaction = async (data: any) => {
+        try {
+            if (editingTx) {
+                const updated = await api.updateTransaction(editingTx.id, data);
+                setTransactions((prev) =>
+                    prev.map((t) => (t.id === updated.id ? updated : t)),
+                );
+            } else {
+                const created = await api.createTransaction(data);
+                setTransactions((prev) => [created, ...prev]);
+            }
+            setIsModalOpen(false);
+        } catch (e: any) {
+            alert(e.message ?? 'Помилка збереження');
+        }
+    };
+
+    const handleDelete = async (id: string) => {
+        if (!confirm('Видалити цю транзакцію?')) return;
+        setDeletingId(id);
+        try {
+            await api.deleteTransaction(id);
+            setTransactions((prev) => prev.filter((t) => t.id !== id));
+        } catch (e: any) {
+            alert(e.message ?? 'Помилка видалення');
+        } finally {
+            setDeletingId(null);
+        }
+    };
+
     return (
         <div className={styles.page}>
             <header className={styles.pageHeader}>
@@ -19,56 +95,16 @@ export default function Transactions() {
                     </div>
                     <span className={styles.pageSubtitle}>Всі доходи та витрати</span>
                 </div>
-                <button className={styles.pixelButton} type="button">
+                <button className={styles.pixelButton} type="button" onClick={handleOpenAdd}>
                     <Plus /> Додати запис
                 </button>
             </header>
             <div className={styles.pageBody}>
-                <div className={styles.filtersBar}>
-                    <input
-                        className={styles.pixelInput}
-                        style={{ flex: 1, minWidth: 140 }}
-                        placeholder="пошук..."
-                        type="text"
-                        aria-label="Пошук транзакцій"
-                    />
-                    <select
-                        className={styles.pixelSelect}
-                        aria-label="Фільтр за типом"
-                        defaultValue=""
-                    >
-                        <option value="">Всі типи</option>
-                        <option value="income">Доходи</option>
-                        <option value="expense">Витрати</option>
-                    </select>
-                    <select
-                        className={styles.pixelSelect}
-                        aria-label="Фільтр за категорією"
-                        defaultValue=""
-                    >
-                        <option value="">Всі категорії</option>
-                        <option value="Їжа">🍕 Їжа</option>
-                        <option value="Оренда">🏠 Оренда</option>
-                        <option value="Розваги">🎮 Розваги</option>
-                        <option value="Зарплата">💼 Зарплата</option>
-                        <option value="Транспорт">🚗 Транспорт</option>
-                        <option value="Покупки">🛍️ Покупки</option>
-                        <option value="Здоров'я">💊 Здоров'я</option>
-                    </select>
-                    <input
-                        className={styles.pixelInput}
-                        type="date"
-                        style={{ width: 130 }}
-                        aria-label="Дата від"
-                    />
-                    <span className={styles.rangeDivider}>—</span>
-                    <input
-                        className={styles.pixelInput}
-                        type="date"
-                        style={{ width: 130 }}
-                        aria-label="Дата до"
-                    />
-                </div>
+                {error && (
+                    <div style={{ color: 'var(--red)', padding: '12px', fontSize: '8px', marginBottom: '12px' }}>
+                        ⚠️ {error}
+                    </div>
+                )}
                 <div className={styles.tableWrap}>
                     <table className={styles.txTable}>
                         <thead>
@@ -82,64 +118,90 @@ export default function Transactions() {
                             </tr>
                         </thead>
                         <tbody>
-                            {mockTransactions.map((item) => {
-                                const isIncome = item.type === 'income';
-                                return (
-                                    <tr key={item.id}>
-                                        <td>
-                                            <div className={styles.tdCat}>
-                                                <span>{item.emoji}</span>
-                                                <span className={styles.catChip}>
-                                                    {item.category}
+                            {isLoading ? (
+                                <tr>
+                                    <td colSpan={6} style={{ textAlign: 'center', padding: '24px', fontSize: '8px', color: 'var(--text2)' }}>
+                                        ⏳ Завантаження...
+                                    </td>
+                                </tr>
+                            ) : transactions.length === 0 ? (
+                                <tr>
+                                    <td colSpan={6} style={{ textAlign: 'center', padding: '24px', fontSize: '8px', color: 'var(--text2)' }}>
+                                        Транзакцій ще немає. Додай першу!
+                                    </td>
+                                </tr>
+                            ) : (
+                                transactions.map((item) => {
+                                    const isIncome = item.type === 'income';
+                                    const amountNum = parseFloat(item.amount);
+                                    return (
+                                        <tr key={item.id}>
+                                            <td>
+                                                <div className={styles.tdCat}>
+                                                    <span className={styles.catEmoji}>{item.category.emoji}</span>
+                                                    <span className={styles.catChip}>
+                                                        {item.category.name}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td>{item.comment || '—'}</td>
+                                            <td>
+                                                <span
+                                                    className={`${styles.typeBadge} ${isIncome
+                                                        ? styles.typeIncome
+                                                        : styles.typeExpense
+                                                        }`}
+                                                >
+                                                    {isIncome ? 'Дохід' : 'Витрата'}
                                                 </span>
-                                            </div>
-                                        </td>
-                                        <td>{item.comment || '—'}</td>
-                                        <td>
-                                            <span
-                                                className={`${styles.typeBadge} ${isIncome
-                                                    ? styles.typeIncome
-                                                    : styles.typeExpense
-                                                    }`}
+                                            </td>
+                                            <td>{formatDate(item.date)}</td>
+                                            <td
+                                                className={
+                                                    isIncome
+                                                        ? styles.amountPlus
+                                                        : styles.amountMinus
+                                                }
                                             >
-                                                {isIncome ? 'Доходи' : 'Витрати'}
-                                            </span>
-                                        </td>
-                                        <td>{formatDate(item.date)}</td>
-                                        <td
-                                            className={
-                                                isIncome
-                                                    ? styles.amountPlus
-                                                    : styles.amountMinus
-                                            }
-                                        >
-                                            {formatAmount(item.amount)}
-                                        </td>
-                                        <td>
-                                            <div className={styles.actionBtns}>
-                                                <button
-                                                    className={styles.iconBtn}
-                                                    type="button"
-                                                    title="Редагувати"
-                                                >
-                                                    <PenSquare />
-                                                </button>
-                                                <button
-                                                    className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                                                    type="button"
-                                                    title="Видалити"
-                                                >
-                                                    <Trash />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
+                                                {formatAmount(isIncome ? amountNum : -amountNum)}
+                                            </td>
+                                            <td>
+                                                <div className={styles.actionBtns}>
+                                                    <button
+                                                        className={styles.iconBtn}
+                                                        type="button"
+                                                        title="Редагувати"
+                                                        onClick={() => handleOpenEdit(item)}
+                                                    >
+                                                        <PenSquare />
+                                                    </button>
+                                                    <button
+                                                        className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                                                        type="button"
+                                                        title="Видалити"
+                                                        disabled={deletingId === item.id}
+                                                        onClick={() => handleDelete(item.id)}
+                                                    >
+                                                        <Trash />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
+                            )}
                         </tbody>
                     </table>
                 </div>
             </div>
+
+            <TransactionModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                initialData={editingTx}
+                onSave={handleSaveTransaction}
+                categories={categories}
+            />
         </div>
     );
 }

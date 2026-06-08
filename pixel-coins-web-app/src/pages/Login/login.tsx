@@ -83,16 +83,20 @@ export default function Login() {
             nextErrors.name = "Вкажи ім'я.";
         }
 
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!trimmedEmail) {
             nextErrors.email = 'Вкажи email.';
+        } else if (!emailRegex.test(trimmedEmail)) {
+            nextErrors.email = 'Формат email: name@mail.com';
         }
 
         if (!password) {
             nextErrors.password = 'Вкажи пароль.';
-        }
-
-        if (isRegister && password.length < 8) {
-            nextErrors.password = 'Пароль має бути мінімум 8 символів.';
+        } else if (isRegister) {
+            const passwordRegex = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$/;
+            if (!passwordRegex.test(password)) {
+                nextErrors.password = 'Пароль: мін. 8 символів, цифри, малі та великі букви.';
+            }
         }
 
         if (isRegister && password !== confirmPassword) {

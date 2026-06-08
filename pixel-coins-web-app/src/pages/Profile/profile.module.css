@@ -366,3 +366,10 @@
         padding: 0 20px;
     }
 }
+.fieldError {
+    margin-top: 6px;
+    font-size: 7px;
+    color: var(--red);
+    line-height: 1.6;
+    text-align: left;
+}

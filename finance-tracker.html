@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelCoins 🪙</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #1a1a2e;
+            --bg2: #16213e;
+            --bg3: #0f3460;
+            --sidebar: #12122a;
+            --accent: #e94560;
+            --accent2: #f5a623;
+            --accent3: #00d4aa;
+            --accent4: #c77dff;
+            --green: #56e39f;
+            --red: #ff6b6b;
+            --text: #e8e8f0;
+            --text2: #a0a0c0;
+            --card: #1e1e3a;
+            --card2: #252545;
+            --border: #3a3a6a;
+            --pixel: 3px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Press Start 2P', monospace;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            font-size: 10px;
+            overflow-x: hidden;
+        }
+        /* === PIXEL BORDER MIXIN === */
+        .px-box {
+            border: 3px solid var(--border);
+            image-rendering: pixelated;
+            position: relative;
+        }
+        .px-box::before {
+            content:'';
+            position:absolute;
+            inset:-6px;
+            border: 3px solid rgba(255,255,255,0.04);
+            pointer-events:none;
+        }
+
+        /* === SIDEBAR === */
+        #sidebar {
+            width: 220px;
+            min-width: 220px;
+            background: var(--sidebar);
+            border-right: 3px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+        .sidebar-logo {
+            padding: 24px 16px 20px;
+            border-bottom: 3px solid var(--border);
+            text-align: center;
+        }
+        .sidebar-logo .coin-icon {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 8px;
+            animation: coinSpin 2s steps(4) infinite;
+        }
+        @keyframes coinSpin {
+            0%{transform:scaleX(1)} 25%{transform:scaleX(0.5)} 50%{transform:scaleX(1)} 75%{transform:scaleX(0.5)} 100%{transform:scaleX(1)}
+        }
+        .sidebar-logo h1 {
+            font-size: 11px;
+            color: var(--accent2);
+            line-height: 1.6;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+        }
+        .sidebar-logo .tagline {
+            font-size: 7px;
+            color: var(--text2);
+            margin-top: 4px;
+            display: block;
+        }
+        .sidebar-nav { padding: 12px 0; flex: 1; }
+        .nav-section-title {
+            font-size: 7px;
+            color: var(--text2);
+            padding: 12px 16px 6px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 16px;
+            cursor: pointer;
+            color: var(--text2);
+            font-size: 8px;
+            line-height: 1.4;
+            border-left: 3px solid transparent;
+            transition: none;
+            position: relative;
+        }
+        .nav-item:hover {
+            background: var(--card);
+            color: var(--text);
+            border-left-color: var(--accent4);
+        }
+        .nav-item.active {
+            background: var(--card2);
+            color: var(--accent2);
+            border-left-color: var(--accent2);
+        }
+        .nav-item .nav-icon {
+            font-size: 16px;
+            min-width: 20px;
+            text-align: center;
+            image-rendering: pixelated;
+        }
+        .nav-item .nav-badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: #fff;
+            font-size: 7px;
+            padding: 2px 5px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .sidebar-user {
+            padding: 14px 16px;
+            border-top: 3px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .sidebar-user:hover { background: var(--card); }
+        .user-avatar {
+            width: 34px; height: 34px;
+            background: var(--accent4);
+            border: 3px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .user-info .user-name { font-size: 8px; color: var(--text); margin-bottom: 3px; }
+        .user-info .user-email { font-size: 7px; color: var(--text2); }
+
+        /* === MAIN CONTENT === */
+        #main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            overflow-x: hidden;
+        }
+        .page { display: none; flex: 1; }
+        .page.active { display: flex; flex-direction: column; }
+
+        /* PAGE HEADER */
+        .page-header {
+            padding: 20px 28px 16px;
+            border-bottom: 3px solid var(--border);
+            background: var(--bg2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .page-title { font-size: 13px; color: var(--text); }
+        .page-title .page-subtitle { font-size: 7px; color: var(--text2); margin-top: 6px; display: block; }
+        .pixel-btn {
+            display: inline-flex; align-items: center; gap: 7px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 9px 14px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            cursor: pointer;
+            border-bottom: 3px solid rgba(0,0,0,0.3);
+            border-right: 3px solid rgba(0,0,0,0.3);
+            transition: none;
+            white-space: nowrap;
+        }
+        .pixel-btn:hover { background: #ff6070; transform: translate(-1px,-1px); }
+        .pixel-btn:active { transform: translate(1px,1px); border-bottom-width: 1px; border-right-width: 1px; }
+        .pixel-btn.green { background: var(--green); color: #0a2a1a; }
+        .pixel-btn.green:hover { background: #7fffbf; }
+        .pixel-btn.amber { background: var(--accent2); color: #2a1500; }
+        .pixel-btn.amber:hover { background: #ffc04a; }
+        .pixel-btn.purple { background: var(--accent4); color: #1a0a2a; }
+        .pixel-btn.sm { font-size: 7px; padding: 6px 10px; }
+
+        /* PAGE BODY */
+        .page-body { padding: 24px 28px; flex: 1; overflow-y: auto; }
+
+        /* === CARDS === */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .summary-card {
+            background: var(--card);
+            border: 3px solid var(--border);
+            padding: 18px 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        .summary-card::after {
+            content:'';
+            position:absolute;
+            top:0; left:0; right:0;
+            height:3px;
+            background: var(--card-accent, var(--accent2));
+        }
+        .summary-card .card-label {
+            font-size: 7px;
+            color: var(--text2);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .summary-card .card-value {
+            font-size: 18px;
+            color: var(--card-color, var(--accent2));
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+            word-break: break-all;
+        }
+        .summary-card .card-sub {
+            font-size: 7px;
+            color: var(--text2);
+            margin-top: 8px;
+        }
+        .summary-card .card-icon {
+            position: absolute;
+            right: 14px; top: 14px;
+            font-size: 28px;
+            opacity: 0.15;
+        }
+
+        /* CHARTS ROW */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        @media(max-width:1100px) { .charts-row { grid-template-columns: 1fr; } }
+        .chart-card {
+            background: var(--card);
+            border: 3px solid var(--border);
+            padding: 18px;
+        }
+        .chart-card-title {
+            font-size: 8px;
+            color: var(--text2);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .period-switcher {
+            display: flex;
+            gap: 4px;
+        }
+        .period-btn {
+            background: var(--bg2);
+            border: 2px solid var(--border);
+            color: var(--text2);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            padding: 4px 7px;
+            cursor: pointer;
+        }
+        .period-btn.active, .period-btn:hover {
+            background: var(--accent2);
+            color: #1a0a00;
+            border-color: var(--accent2);
+        }
+
+        /* BAR CHART */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            height: 160px;
+            padding-top: 10px;
+        }
+        .bar-group {
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            flex-direction: column;
+            height: 100%;
+            justify-content: flex-end;
+        }
+        .bar-wrap {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            width: 100%;
+            flex: 1;
+        }
+        .bar {
+            flex: 1;
+            image-rendering: pixelated;
+            min-height: 4px;
+            position: relative;
+            cursor: pointer;
+            transition: filter 0.1s;
+        }
+        .bar:hover { filter: brightness(1.3); }
+        .bar.income { background: var(--green); border-top: 3px solid #7fffbf; }
+        .bar.expense { background: var(--red); border-top: 3px solid #ffaaaa; }
+        .bar-label { font-size: 6px; color: var(--text2); text-align: center; margin-top: 6px; }
+        .chart-legend { display: flex; gap: 14px; margin-top: 12px; }
+        .legend-item { display: flex; align-items: center; gap: 5px; font-size: 7px; color: var(--text2); }
+        .legend-dot { width: 10px; height: 10px; border: 2px solid rgba(255,255,255,0.3); }
+
+        /* PIE CHART */
+        .pie-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .pie-canvas-wrap {
+            position: relative;
+            width: 140px; height: 140px;
+            margin: 0 auto 16px;
+        }
+        .pie-canvas-wrap canvas { display: block; }
+        .pie-legend { width: 100%; }
+        .pie-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 7px;
+            color: var(--text2);
+            cursor: pointer;
+        }
+        .pie-row:hover { color: var(--text); }
+        .pie-row:last-child { border-bottom: none; }
+        .pie-dot { width: 10px; height: 10px; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.2); }
+        .pie-name { flex: 1; }
+        .pie-pct { color: var(--text); }
+
+        /* TRANSACTIONS WIDGET */
+        .transactions-card {
+            background: var(--card);
+            border: 3px solid var(--border);
+            padding: 18px;
+        }
+        .tx-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 2px solid var(--border);
+            cursor: pointer;
+        }
+        .tx-item:last-child { border-bottom: none; }
+        .tx-item:hover { background: var(--card2); margin: 0 -18px; padding: 10px 18px; }
+        .tx-icon {
+            width: 36px; height: 36px;
+            background: var(--card2);
+            border: 2px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            image-rendering: pixelated;
+        }
+        .tx-info { flex: 1; min-width: 0; }
+        .tx-name { font-size: 8px; color: var(--text); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tx-meta { font-size: 7px; color: var(--text2); }
+        .tx-amount { font-size: 10px; white-space: nowrap; }
+        .tx-amount.plus { color: var(--green); }
+        .tx-amount.minus { color: var(--red); }
+
+        /* === TRANSACTIONS PAGE === */
+        .filters-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 14px;
+            background: var(--card);
+            border: 3px solid var(--border);
+            align-items: center;
+        }
+        .pixel-input {
+            background: var(--bg2);
+            border: 3px solid var(--border);
+            color: var(--text);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            padding: 7px 10px;
+            outline: none;
+            min-width: 0;
+        }
+        .pixel-input:focus { border-color: var(--accent4); }
+        .pixel-select {
+            background: var(--bg2);
+            border: 3px solid var(--border);
+            color: var(--text);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            padding: 7px 8px;
+            outline: none;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .pixel-select:focus { border-color: var(--accent4); }
+        .tx-table { width: 100%; border-collapse: collapse; }
+        .tx-table th {
+            background: var(--card2);
+            font-size: 7px;
+            color: var(--text2);
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 3px solid var(--border);
+            white-space: nowrap;
+        }
+        .tx-table td {
+            padding: 10px 12px;
+            font-size: 8px;
+            border-bottom: 2px solid var(--border);
+            vertical-align: middle;
+        }
+        .tx-table tr:hover td { background: var(--card2); }
+        .tx-table .td-cat {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .cat-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--bg3);
+            border: 2px solid var(--border);
+            padding: 3px 7px;
+            font-size: 7px;
+            color: var(--text2);
+            white-space: nowrap;
+        }
+        .type-badge {
+            display: inline-block;
+            font-size: 7px;
+            padding: 3px 7px;
+            border: 2px solid;
+        }
+        .type-badge.income { color: var(--green); border-color: var(--green); background: rgba(86,227,159,0.08); }
+        .type-badge.expense { color: var(--red); border-color: var(--red); background: rgba(255,107,107,0.08); }
+        .action-btns { display: flex; gap: 6px; }
+        .icon-btn {
+            background: var(--bg2);
+            border: 2px solid var(--border);
+            color: var(--text2);
+            width: 28px; height: 28px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .icon-btn:hover { border-color: var(--accent4); color: var(--accent4); }
+        .icon-btn.danger:hover { border-color: var(--red); color: var(--red); }
+        .icon-btn.disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+
+        /* === MODAL === */
+        .modal-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: var(--bg2);
+            border: 3px solid var(--border);
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-box::before {
+            content:'';
+            position:absolute;
+            top:0; left:0; right:0;
+            height:3px;
+            background: linear-gradient(90deg, var(--accent2), var(--accent4));
+        }
+        .modal-header {
+            padding: 20px 20px 14px;
+            border-bottom: 3px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-title { font-size: 10px; color: var(--accent2); }
+        .modal-close {
+            background: none; border: 2px solid var(--border);
+            color: var(--text2); font-size: 16px; width: 28px; height: 28px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-family: monospace;
+        }
+        .modal-close:hover { border-color: var(--red); color: var(--red); }
+        .modal-body { padding: 20px; }
+        .form-group { margin-bottom: 16px; }
+        .form-label { font-size: 7px; color: var(--text2); display: block; margin-bottom: 7px; letter-spacing: 1px; }
+        .form-group .pixel-input,
+        .form-group .pixel-select,
+        .form-group textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 3px solid var(--border);
+            color: var(--text);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            padding: 9px 10px;
+            outline: none;
+            display: block;
+            -webkit-appearance: none; appearance: none;
+        }
+        .form-group .pixel-input:focus,
+        .form-group .pixel-select:focus,
+        .form-group textarea:focus { border-color: var(--accent4); }
+        .form-group textarea { resize: vertical; min-height: 60px; }
+        .type-toggle { display: flex; gap: 0; }
+        .type-toggle-btn {
+            flex: 1;
+            padding: 9px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            border: 3px solid var(--border);
+            background: var(--bg);
+            color: var(--text2);
+            cursor: pointer;
+            text-align: center;
+        }
+        .type-toggle-btn.active-income { background: rgba(86,227,159,0.15); color: var(--green); border-color: var(--green); }
+        .type-toggle-btn.active-expense { background: rgba(255,107,107,0.15); color: var(--red); border-color: var(--red); }
+        .type-toggle-btn:hover:not(.active-income):not(.active-expense) { background: var(--card); }
+        .modal-footer {
+            padding: 14px 20px;
+            border-top: 3px solid var(--border);
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* === PROFILE PAGE === */
+        .tab-bar {
+            display: flex;
+            gap: 0;
+            border-bottom: 3px solid var(--border);
+            background: var(--bg2);
+            padding: 0 28px;
+        }
+        .tab-btn {
+            padding: 14px 18px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: var(--text2);
+            cursor: pointer;
+            border: none;
+            background: none;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -3px;
+        }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media(max-width:800px) { .profile-grid { grid-template-columns: 1fr; } }
+        .section-card {
+            background: var(--card);
+            border: 3px solid var(--border);
+            padding: 20px;
+        }
+        .section-card-title {
+            font-size: 9px;
+            color: var(--accent4);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .avatar-upload-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 20px;
+            border: 3px dashed var(--border);
+            cursor: pointer;
+            text-align: center;
+        }
+        .avatar-upload-area:hover { border-color: var(--accent4); }
+        .avatar-big {
+            width: 72px; height: 72px;
+            background: var(--accent4);
+            border: 3px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px;
+        }
+        .avatar-upload-area p { font-size: 7px; color: var(--text2); line-height: 1.8; }
+
+        .danger-zone {
+            background: rgba(255,107,107,0.05);
+            border: 3px solid rgba(255,107,107,0.3);
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .danger-zone-title { font-size: 8px; color: var(--red); margin-bottom: 10px; }
+        .danger-zone p { font-size: 7px; color: var(--text2); margin-bottom: 12px; line-height: 1.8; }
+
+        /* CATEGORIES */
+        .categories-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media(max-width:800px) { .categories-split { grid-template-columns: 1fr; } }
+        .cat-list { margin-top: 12px; }
+        .cat-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border: 2px solid var(--border);
+            margin-bottom: 4px;
+            background: var(--bg);
+        }
+        .cat-row:hover { background: var(--card2); }
+        .cat-emoji { font-size: 16px; }
+        .cat-name { flex: 1; font-size: 8px; }
+        .cat-actions { display: flex; gap: 4px; }
+        .tooltip-wrap { position: relative; }
+        .tooltip-wrap:hover .tooltip { display: block; }
+        .tooltip {
+            display: none;
+            position: absolute;
+            bottom: calc(100% + 6px);
+            right: 0;
+            background: var(--bg2);
+            border: 2px solid var(--border);
+            color: var(--text2);
+            font-size: 7px;
+            padding: 6px 8px;
+            white-space: nowrap;
+            z-index: 10;
+            min-width: 180px;
+            text-align: left;
+        }
+
+        /* === AUTH PAGES === */
+        .auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: stretch;
+            width: 100%;
+        }
+        .auth-left {
+            flex: 1;
+            background: var(--sidebar);
+            border-right: 3px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .auth-left::before {
+            content: '';
+            position: absolute;
+            width: 200px; height: 200px;
+            background: var(--accent4);
+            opacity: 0.04;
+            border-radius: 0;
+            top: -50px; right: -50px;
+            transform: rotate(15deg);
+        }
+        .auth-pixel-art {
+            font-size: 64px;
+            margin-bottom: 24px;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+        .auth-left h2 { font-size: 12px; color: var(--accent2); margin-bottom: 12px; line-height: 1.6; }
+        .auth-left p { font-size: 7px; color: var(--text2); line-height: 2; max-width: 240px; }
+        .auth-stats { display: flex; gap: 20px; margin-top: 28px; flex-wrap: wrap; justify-content: center; }
+        .auth-stat { text-align: center; }
+        .auth-stat .val { font-size: 14px; color: var(--accent2); display: block; }
+        .auth-stat .lbl { font-size: 7px; color: var(--text2); margin-top: 4px; display: block; }
+        .auth-right {
+            flex: 0 0 420px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 36px;
+            background: var(--bg);
+        }
+        .auth-form { width: 100%; }
+        .auth-logo { text-align: center; margin-bottom: 28px; }
+        .auth-logo .logo-icon { font-size: 36px; display: block; margin-bottom: 8px; }
+        .auth-logo h1 { font-size: 12px; color: var(--accent2); }
+        .auth-logo p { font-size: 7px; color: var(--text2); margin-top: 6px; line-height: 1.8; }
+        .auth-title { font-size: 10px; color: var(--text); margin-bottom: 20px; text-align: center; }
+        .auth-footer { text-align: center; margin-top: 16px; font-size: 7px; color: var(--text2); line-height: 2; }
+        .auth-footer a { color: var(--accent4); cursor: pointer; text-decoration: underline; }
+        .auth-divider { text-align: center; font-size: 7px; color: var(--text2); margin: 14px 0; position: relative; }
+        .auth-divider::before, .auth-divider::after {
+            content:'';
+            position:absolute; top:50%; width:calc(50% - 20px);
+            height:2px; background: var(--border);
+        }
+        .auth-divider::before { left:0; }
+        .auth-divider::after { right:0; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg2); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 0; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent4); }
+
+        /* PIXEL DECORATIONS */
+        .pixel-corner::before {
+            content: '▪';
+            color: var(--accent2);
+            font-size: 8px;
+            margin-right: 6px;
+            opacity: 0.7;
+        }
+        .blinking-cursor::after {
+            content: '█';
+            animation: blink 1s steps(1) infinite;
+            color: var(--accent2);
+            font-size: 12px;
+        }
+        @keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+
+        .progress-bar-wrap {
+            height: 8px;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--accent2);
+            image-rendering: pixelated;
+            transition: width 0.3s steps(5);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text2);
+            font-size: 8px;
+            line-height: 2.5;
+        }
+        .empty-state .empty-icon { font-size: 48px; display: block; margin-bottom: 16px; }
+
+        .page-body .section-title {
+            font-size: 8px;
+            color: var(--text2);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .page-body .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 8px; height: 8px;
+            background: var(--accent2);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== APP LAYOUT ==================== -->
+<div id="app" style="display:flex;width:100%;min-height:100vh;">
+
+    <!-- SIDEBAR -->
+    <nav id="sidebar">
+        <div class="sidebar-logo">
+            <span class="coin-icon">🪙</span>
+            <h1>PixelCoins</h1>
+            <span class="tagline">твій фінансовий піксель</span>
+        </div>
+        <div class="sidebar-nav">
+            <div class="nav-section-title">головне</div>
+            <div class="nav-item active" onclick="navigate('dashboard')">
+                <span class="nav-icon">📊</span>
+                <span>Дашборд</span>
+            </div>
+            <div class="nav-item" onclick="navigate('transactions')">
+                <span class="nav-icon">💳</span>
+                <span>Транзакції</span>
+                <span class="nav-badge">12</span>
+            </div>
+            <div class="nav-section-title">аккаунт</div>
+            <div class="nav-item" onclick="navigate('profile')">
+                <span class="nav-icon">👤</span>
+                <span>Профіль</span>
+            </div>
+            <div class="nav-item" onclick="navigate('settings')">
+                <span class="nav-icon">⚙️</span>
+                <span>Налаштування</span>
+            </div>
+            <div class="nav-section-title">інше</div>
+            <div class="nav-item" onclick="navigate('login')">
+                <span class="nav-icon">🚪</span>
+                <span>Вийти</span>
+            </div>
+        </div>
+        <div class="sidebar-user" onclick="navigate('profile')">
+            <div class="user-avatar">🐱</div>
+            <div class="user-info">
+                <div class="user-name">Аня К.</div>
+                <div class="user-email">anya@mail.com</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN -->
+    <div id="main">
+
+        <!-- ==================== DASHBOARD ==================== -->
+        <div id="page-dashboard" class="page active">
+            <div class="page-header">
+                <div class="page-title">
+                    📊 Дашборд
+                    <span class="page-subtitle">Червень 2025 · огляд фінансів</span>
+                </div>
+                <button class="pixel-btn green" onclick="openModal('addTx')">
+                    ＋ Нова транзакція
+                </button>
+            </div>
+            <div class="page-body">
+
+                <!-- SUMMARY CARDS -->
+                <div class="section-title">загальні показники</div>
+                <div class="summary-grid" style="margin-bottom:24px;">
+                    <div class="summary-card" style="--card-accent:#56e39f;--card-color:#56e39f;">
+                        <span class="card-icon">💰</span>
+                        <div class="card-label">ПОТОЧНИЙ БАЛАНС</div>
+                        <div class="card-value">₴14,320</div>
+                        <div class="card-sub">📈 +₴840 з минулого місяця</div>
+                    </div>
+                    <div class="summary-card" style="--card-accent:#56e39f;--card-color:#56e39f;">
+                        <span class="card-icon">⬆️</span>
+                        <div class="card-label">ДОХОДИ ЗА МІСЯЦЬ</div>
+                        <div class="card-value">₴28,500</div>
+                        <div class="card-sub">🟢 Зарплата + фріланс</div>
+                    </div>
+                    <div class="summary-card" style="--card-accent:#ff6b6b;--card-color:#ff6b6b;">
+                        <span class="card-icon">⬇️</span>
+                        <div class="card-label">ВИТРАТИ ЗА МІСЯЦЬ</div>
+                        <div class="card-value">₴14,180</div>
+                        <div class="card-sub">🔴 9 категорій витрат</div>
+                    </div>
+                    <div class="summary-card" style="--card-accent:#c77dff;--card-color:#c77dff;">
+                        <span class="card-icon">💡</span>
+                        <div class="card-label">ЗБЕРЕЖЕНО</div>
+                        <div class="card-value">49.8%</div>
+                        <div class="card-sub">🎯 ціль: 40% → виконано!</div>
+                    </div>
+                </div>
+
+                <!-- CHARTS ROW -->
+                <div class="section-title">аналітика</div>
+                <div class="charts-row">
+                    <!-- BAR CHART -->
+                    <div class="chart-card">
+                        <div class="chart-card-title">
+                            <span>📊 Доходи vs Витрати</span>
+                            <div class="period-switcher">
+                                <button class="period-btn" onclick="setPeriod(this,'day')">День</button>
+                                <button class="period-btn active" onclick="setPeriod(this,'week')">Тиждень</button>
+                                <button class="period-btn" onclick="setPeriod(this,'month')">Місяць</button>
+                                <button class="period-btn" onclick="setPeriod(this,'year')">Рік</button>
+                            </div>
+                        </div>
+                        <div class="bar-chart" id="barChart">
+                            <!-- generated by JS -->
+                        </div>
+                        <div style="display:flex;gap:6px;margin-top:6px;" id="barLabels"></div>
+                        <div class="chart-legend">
+                            <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Доходи</div>
+                            <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Витрати</div>
+                        </div>
+                    </div>
+
+                    <!-- PIE CHART -->
+                    <div class="chart-card">
+                        <div class="chart-card-title">🍕 Витрати за категоріями</div>
+                        <div class="pie-wrap">
+                            <div class="pie-canvas-wrap">
+                                <canvas id="pieChart" width="140" height="140"></canvas>
+                            </div>
+                            <div class="pie-legend" id="pieLegend"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RECENT TRANSACTIONS -->
+                <div class="section-title">останні транзакції</div>
+                <div class="transactions-card">
+                    <div class="chart-card-title" style="margin-bottom:4px;">
+                        <span>🕐 Останні операції</span>
+                        <button class="pixel-btn sm" onclick="navigate('transactions')">Всі →</button>
+                    </div>
+                    <div id="recentTx"></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ==================== TRANSACTIONS ==================== -->
+        <div id="page-transactions" class="page">
+            <div class="page-header">
+                <div class="page-title">
+                    💳 Транзакції
+                    <span class="page-subtitle">Всі доходи та витрати</span>
+                </div>
+                <button class="pixel-btn green" onclick="openModal('addTx')">
+                    ＋ Додати запис
+                </button>
+            </div>
+            <div class="page-body">
+
+                <!-- FILTERS -->
+                <div class="filters-bar">
+                    <input class="pixel-input" style="flex:1;min-width:140px;" placeholder="🔍 пошук..." type="text" oninput="filterTx()" id="searchInput">
+                    <select class="pixel-select" id="typeFilter" onchange="filterTx()">
+                        <option value="">Всі типи</option>
+                        <option value="income">💚 Доходи</option>
+                        <option value="expense">❤️ Витрати</option>
+                    </select>
+                    <select class="pixel-select" id="catFilter" onchange="filterTx()">
+                        <option value="">Всі категорії</option>
+                        <option>🍕 Їжа</option>
+                        <option>🏠 Оренда</option>
+                        <option>🎮 Розваги</option>
+                        <option>💼 Зарплата</option>
+                        <option>🚗 Транспорт</option>
+                        <option>🛍️ Покупки</option>
+                        <option>💊 Здоров'я</option>
+                    </select>
+                    <input class="pixel-input" type="date" style="width:130px;" id="dateFrom">
+                    <span style="font-size:7px;color:var(--text2);">—</span>
+                    <input class="pixel-input" type="date" style="width:130px;" id="dateTo">
+                </div>
+
+                <!-- TABLE -->
+                <div style="background:var(--card);border:3px solid var(--border);overflow-x:auto;">
+                    <table class="tx-table" id="txTable">
+                        <thead>
+                        <tr>
+                            <th>Категорія</th>
+                            <th>Коментар</th>
+                            <th>Тип</th>
+                            <th>Дата</th>
+                            <th>Сума</th>
+                            <th>Дії</th>
+                        </tr>
+                        </thead>
+                        <tbody id="txTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PROFILE ==================== -->
+        <div id="page-profile" class="page">
+            <div class="page-header">
+                <div class="page-title">
+                    👤 Профіль та налаштування
+                    <span class="page-subtitle">Особисті дані та категорії</span>
+                </div>
+            </div>
+            <div class="tab-bar">
+                <button class="tab-btn active" onclick="switchTab(this,'tab-personal')">👤 Особисті дані</button>
+                <button class="tab-btn" onclick="switchTab(this,'tab-categories')">🏷️ Категорії</button>
+            </div>
+            <div class="page-body">
+
+                <!-- TAB: PERSONAL -->
+                <div id="tab-personal" class="tab-panel active">
+                    <div class="profile-grid">
+                        <!-- AVATAR -->
+                        <div class="section-card">
+                            <div class="section-card-title">🖼️ Аватар</div>
+                            <div class="avatar-upload-area" onclick="alert('Завантаження фото...')">
+                                <div class="avatar-big">🐱</div>
+                                <p>Клікни щоб<br>завантажити фото<br><span style="color:var(--text2);font-size:6px;">PNG, JPG до 2МБ</span></p>
+                            </div>
+                        </div>
+
+                        <!-- USER DATA -->
+                        <div class="section-card">
+                            <div class="section-card-title">✏️ Особисті дані</div>
+                            <div class="form-group">
+                                <label class="form-label">ІМ'Я</label>
+                                <input class="pixel-input" value="Аня Коваленко" type="text">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">EMAIL</label>
+                                <input class="pixel-input" value="anya@mail.com" type="email">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">ВАЛЮТА</label>
+                                <select class="pixel-select" style="width:100%">
+                                    <option>₴ Гривня (UAH)</option>
+                                    <option>$ Долар (USD)</option>
+                                    <option>€ Євро (EUR)</option>
+                                </select>
+                            </div>
+                            <button class="pixel-btn amber" style="width:100%;justify-content:center;margin-top:4px;">💾 Зберегти зміни</button>
+                        </div>
+
+                        <!-- PASSWORD -->
+                        <div class="section-card">
+                            <div class="section-card-title">🔒 Змінити пароль</div>
+                            <div class="form-group">
+                                <label class="form-label">ПОТОЧНИЙ ПАРОЛЬ</label>
+                                <input class="pixel-input" type="password" placeholder="••••••••">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">НОВИЙ ПАРОЛЬ</label>
+                                <input class="pixel-input" type="password" placeholder="••••••••">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">ПІДТВЕРДЖЕННЯ</label>
+                                <input class="pixel-input" type="password" placeholder="••••••••">
+                            </div>
+                            <button class="pixel-btn" style="width:100%;justify-content:center;">🔑 Оновити пароль</button>
+                        </div>
+
+                        <!-- DANGER ZONE -->
+                        <div class="section-card">
+                            <div class="section-card-title">⚠️ Акаунт</div>
+                            <div style="margin-bottom:12px;">
+                                <button class="pixel-btn" style="width:100%;justify-content:center;background:var(--bg3);" onclick="alert('До побачення! 👋')">🚪 Вийти з акаунту</button>
+                            </div>
+                            <div class="danger-zone">
+                                <div class="danger-zone-title">☠️ Небезпечна зона</div>
+                                <p>Видалення акаунту знищить<br>всі твої дані назавжди.<br>Цю дію не можна скасувати!</p>
+                                <button class="pixel-btn" style="background:var(--red);width:100%;justify-content:center;" onclick="openModal('deleteAccount')">🗑️ Видалити акаунт</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: CATEGORIES -->
+                <div id="tab-categories" class="tab-panel">
+                    <div class="categories-split">
+
+                        <!-- INCOME CATEGORIES -->
+                        <div class="section-card">
+                            <div class="section-card-title" style="justify-content:space-between;">
+                                <span>💚 Категорії доходів</span>
+                                <button class="pixel-btn green sm" onclick="openModal('addCat','income')">＋ Додати</button>
+                            </div>
+                            <div class="cat-list" id="incomeCats"></div>
+                        </div>
+
+                        <!-- EXPENSE CATEGORIES -->
+                        <div class="section-card">
+                            <div class="section-card-title" style="justify-content:space-between;">
+                                <span>❤️ Категорії витрат</span>
+                                <button class="pixel-btn sm" onclick="openModal('addCat','expense')">＋ Додати</button>
+                            </div>
+                            <div class="cat-list" id="expenseCats"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SETTINGS ==================== -->
+        <div id="page-settings" class="page">
+            <div class="page-header">
+                <div class="page-title">
+                    ⚙️ Налаштування
+                    <span class="page-subtitle">Зовнішній вигляд та поведінка</span>
+                </div>
+            </div>
+            <div class="page-body">
+                <div class="profile-grid">
+                    <div class="section-card">
+                        <div class="section-card-title">🎨 Тема оформлення</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <div style="background:#1a1a2e;border:3px solid #e94560;padding:12px;cursor:pointer;text-align:center;">
+                                <div style="font-size:8px;color:#e8e8f0;margin-bottom:4px;">Темна 🌙</div>
+                                <div style="font-size:7px;color:#a0a0c0;">Поточна</div>
+                            </div>
+                            <div style="background:#f5f5f0;border:3px solid var(--border);padding:12px;cursor:pointer;text-align:center;" onclick="alert('Скоро буде!')">
+                                <div style="font-size:8px;color:#333;margin-bottom:4px;">Світла ☀️</div>
+                                <div style="font-size:7px;color:#666;">Скоро</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-card-title">🌍 Мова</div>
+                        <select class="pixel-select" style="width:100%;margin-bottom:12px;">
+                            <option>🇺🇦 Українська</option>
+                            <option>🇬🇧 English</option>
+                            <option>🇵🇱 Polski</option>
+                        </select>
+                        <div class="section-card-title" style="margin-top:8px;">📅 Початок тижня</div>
+                        <select class="pixel-select" style="width:100%">
+                            <option>Понеділок</option>
+                            <option>Неділя</option>
+                        </select>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-card-title">🔔 Сповіщення</div>
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            <label style="display:flex;align-items:center;gap:10px;font-size:8px;color:var(--text2);cursor:pointer;">
+                                <input type="checkbox" checked style="width:16px;height:16px;accent-color:var(--accent2);">
+                                Щоденне нагадування
+                            </label>
+                            <label style="display:flex;align-items:center;gap:10px;font-size:8px;color:var(--text2);cursor:pointer;">
+                                <input type="checkbox" checked style="width:16px;height:16px;accent-color:var(--accent2);">
+                                Щомісячний звіт
+                            </label>
+                            <label style="display:flex;align-items:center;gap:10px;font-size:8px;color:var(--text2);cursor:pointer;">
+                                <input type="checkbox" style="width:16px;height:16px;accent-color:var(--accent2);">
+                                Перевищення бюджету
+                            </label>
+                        </div>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-card-title">💾 Дані</div>
+                        <div style="display:flex;flex-direction:column;gap:8px;">
+                            <button class="pixel-btn amber" style="width:100%;justify-content:center;">📤 Експорт CSV</button>
+                            <button class="pixel-btn" style="width:100%;justify-content:center;background:var(--bg3);">📥 Імпорт CSV</button>
+                            <button class="pixel-btn purple" style="width:100%;justify-content:center;">📊 Завантажити звіт PDF</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ==================== AUTH PAGES ==================== -->
+<div id="page-login" style="display:none;width:100%;min-height:100vh;">
+    <div class="auth-wrapper">
+        <div class="auth-left">
+            <span class="auth-pixel-art">🪙</span>
+            <h2>PixelCoins</h2>
+            <p>Твій пікселі-помічник<br>для обліку фінансів.<br>Простий, зручний, милий!</p>
+            <div class="auth-stats">
+                <div class="auth-stat"><span class="val">₴0</span><span class="lbl">Почни рахувати</span></div>
+                <div class="auth-stat"><span class="val">∞</span><span class="lbl">Категорій</span></div>
+                <div class="auth-stat"><span class="val">📊</span><span class="lbl">Аналітика</span></div>
+            </div>
+        </div>
+        <div class="auth-right">
+            <div class="auth-form">
+                <div class="auth-logo">
+                    <span class="logo-icon">🎮</span>
+                    <h1>Вхід</h1>
+                    <p>Введи дані щоб продовжити</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">📧 EMAIL</label>
+                    <input class="pixel-input" type="email" placeholder="anya@mail.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🔒 ПАРОЛЬ</label>
+                    <input class="pixel-input" type="password" placeholder="••••••••">
+                </div>
+                <button class="pixel-btn green" style="width:100%;justify-content:center;margin-top:8px;font-size:9px;padding:12px;" onclick="navigate('dashboard')">▶ УВІЙТИ</button>
+                <div class="auth-divider" style="margin:16px 0;">або</div>
+                <button class="pixel-btn" style="width:100%;justify-content:center;background:var(--bg3);">🌐 Увійти через Google</button>
+                <div class="auth-footer">
+                    Нема акаунту? <a onclick="navigate('register')">Зареєструватись</a>
+                    <br><br>
+                    <a onclick="alert('Перевір свій Email!')">Забув пароль?</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="page-register" style="display:none;width:100%;min-height:100vh;">
+    <div class="auth-wrapper">
+        <div class="auth-left">
+            <span class="auth-pixel-art">🌟</span>
+            <h2>Приєднуйся!</h2>
+            <p>Починай стежити<br>за своїми фінансами<br>вже сьогодні. Безкоштовно!</p>
+            <div class="auth-stats">
+                <div class="auth-stat"><span class="val">🆓</span><span class="lbl">Безкоштовно</span></div>
+                <div class="auth-stat"><span class="val">🔒</span><span class="lbl">Безпечно</span></div>
+                <div class="auth-stat"><span class="val">⚡</span><span class="lbl">Швидко</span></div>
+            </div>
+        </div>
+        <div class="auth-right">
+            <div class="auth-form">
+                <div class="auth-logo">
+                    <span class="logo-icon">✨</span>
+                    <h1>Реєстрація</h1>
+                    <p>Створи свій акаунт</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">👤 ІМ'Я</label>
+                    <input class="pixel-input" type="text" placeholder="Аня Коваленко">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">📧 EMAIL</label>
+                    <input class="pixel-input" type="email" placeholder="anya@mail.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🔒 ПАРОЛЬ</label>
+                    <input class="pixel-input" type="password" placeholder="мінімум 8 символів">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🔒 ПОВТОР ПАРОЛЯ</label>
+                    <input class="pixel-input" type="password" placeholder="повтори пароль">
+                </div>
+                <button class="pixel-btn green" style="width:100%;justify-content:center;margin-top:8px;font-size:9px;padding:12px;" onclick="navigate('dashboard')">▶ СТВОРИТИ АКАУНТ</button>
+                <div class="auth-footer">
+                    Вже є акаунт? <a onclick="navigate('login')">Увійти</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- ADD/EDIT TRANSACTION -->
+<div id="modal-addTx" class="modal-overlay">
+    <div class="modal-box" style="max-width:460px;">
+        <div class="modal-header">
+            <span class="modal-title">➕ Нова транзакція</span>
+            <button class="modal-close" onclick="closeModal('addTx')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">ТИП ОПЕРАЦІЇ</label>
+                <div class="type-toggle">
+                    <button class="type-toggle-btn active-income" id="toggle-income" onclick="setTxType('income')">💚 Дохід</button>
+                    <button class="type-toggle-btn" id="toggle-expense" onclick="setTxType('expense')">❤️ Витрата</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">СУМА (₴)</label>
+                <input class="pixel-input" type="number" placeholder="0.00" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+                <label class="form-label">КАТЕГОРІЯ</label>
+                <select class="pixel-select">
+                    <option>💼 Зарплата</option>
+                    <option>💻 Фріланс</option>
+                    <option>🎁 Подарунок</option>
+                    <option>📈 Інвестиції</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">ДАТА</label>
+                <input class="pixel-input" type="date" id="txDate">
+            </div>
+            <div class="form-group">
+                <label class="form-label">КОМЕНТАР (НЕОБОВ'ЯЗКОВО)</label>
+                <textarea class="pixel-input" placeholder="Напиши що-небудь..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="pixel-btn" style="background:var(--bg3);" onclick="closeModal('addTx')">Скасувати</button>
+            <button class="pixel-btn green" onclick="saveTx()">💾 Зберегти</button>
+        </div>
+    </div>
+</div>
+
+<!-- DELETE ACCOUNT CONFIRMATION -->
+<div id="modal-deleteAccount" class="modal-overlay">
+    <div class="modal-box" style="max-width:400px;">
+        <div class="modal-header">
+            <span class="modal-title" style="color:var(--red);">☠️ Видалити акаунт</span>
+            <button class="modal-close" onclick="closeModal('deleteAccount')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div style="text-align:center;padding:12px 0 20px;">
+                <div style="font-size:48px;margin-bottom:12px;">⚠️</div>
+                <p style="font-size:8px;color:var(--text);line-height:2;margin-bottom:16px;">Ця дія назавжди видалить твій<br>акаунт та всі транзакції.<br>Це неможливо скасувати!</p>
+            </div>
+            <div class="form-group">
+                <label class="form-label" style="color:var(--red);">ВВЕДИ "DELETE" ДЛЯ ПІДТВЕРДЖЕННЯ</label>
+                <input class="pixel-input" type="text" id="deleteConfirmInput" placeholder="DELETE" oninput="checkDeleteConfirm()">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="pixel-btn" style="background:var(--bg3);" onclick="closeModal('deleteAccount')">Скасувати</button>
+            <button class="pixel-btn" id="deleteConfirmBtn" style="background:var(--red);opacity:0.4;" disabled onclick="confirmDelete()">🗑️ Видалити назавжди</button>
+        </div>
+    </div>
+</div>
+
+<!-- ADD CATEGORY -->
+<div id="modal-addCat" class="modal-overlay">
+    <div class="modal-box" style="max-width:360px;">
+        <div class="modal-header">
+            <span class="modal-title">🏷️ Нова категорія</span>
+            <button class="modal-close" onclick="closeModal('addCat')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">ІКОНКА</label>
+                <input class="pixel-input" type="text" id="catEmojiInput" placeholder="🎯" maxlength="2" style="font-size:20px;text-align:center;">
+            </div>
+            <div class="form-group">
+                <label class="form-label">НАЗВА КАТЕГОРІЇ</label>
+                <input class="pixel-input" type="text" id="catNameInput" placeholder="Наприклад: Кава">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="pixel-btn" style="background:var(--bg3);" onclick="closeModal('addCat')">Скасувати</button>
+            <button class="pixel-btn green" onclick="saveCategory()">💾 Зберегти</button>
+        </div>
+    </div>
+</div>
+
+<!-- DELETE TX CONFIRM -->
+<div id="modal-deleteTx" class="modal-overlay">
+    <div class="modal-box" style="max-width:360px;">
+        <div class="modal-header">
+            <span class="modal-title" style="color:var(--red);">🗑️ Видалити запис?</span>
+            <button class="modal-close" onclick="closeModal('deleteTx')">✕</button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:8px;color:var(--text2);line-height:2;text-align:center;padding:12px 0;">Ти впевнена що хочеш<br>видалити цей запис?<br>Дію не можна скасувати.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="pixel-btn" style="background:var(--bg3);" onclick="closeModal('deleteTx')">Ні, залишити</button>
+            <button class="pixel-btn" style="background:var(--red);" onclick="confirmDeleteTx()">Так, видалити</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== DATA ====================
+    const txData = [
+        {id:1, type:'expense', cat:'🍕 Їжа', name:'Сильпо', date:'2025-06-10', amount:-340, comment:'Тижневі продукти'},
+        {id:2, type:'income',  cat:'💼 Зарплата', name:'Зарплата', date:'2025-06-09', amount:18500, comment:'За травень'},
+        {id:3, type:'expense', cat:'🎮 Розваги', name:'Steam', date:'2025-06-08', amount:-290, comment:'Nier Automata'},
+        {id:4, type:'expense', cat:'🏠 Оренда', name:'Оренда квартири', date:'2025-06-07', amount:-6000, comment:'Червень 2025'},
+        {id:5, type:'income',  cat:'💻 Фріланс', name:'Замовлення #42', date:'2025-06-06', amount:5200, comment:'Лендінг для клієнта'},
+        {id:6, type:'expense', cat:'🚗 Транспорт', name:'Uber', date:'2025-06-05', amount:-120, comment:'До центру'},
+        {id:7, type:'expense', cat:'🛍️ Покупки', name:'SHEIN', date:'2025-06-04', amount:-850, comment:'Літні речі'},
+        {id:8, type:'expense', cat:'☕ Кава', name:'Starbucks', date:'2025-06-03', amount:-95, comment:'Латте з карамеллю'},
+        {id:9, type:'income',  cat:'🎁 Подарунок', name:'Подарунок від тата', date:'2025-06-02', amount:2000, comment:'День народження'},
+        {id:10,type:'expense', cat:'💊 Здоров\'я', name:'Аптека', date:'2025-06-01', amount:-230, comment:'Вітаміни'},
+        {id:11,type:'expense', cat:'🍕 Їжа', name:'McDonald\'s', date:'2025-05-31', amount:-185, comment:'Бігмак комбо'},
+        {id:12,type:'expense', cat:'📱 Підписки', name:'Netflix', date:'2025-05-30', amount:-179, comment:'Місячна підписка'},
+    ];
+
+    const incomeCategories = [
+        {emoji:'💼', name:'Зарплата', used:true},
+        {emoji:'💻', name:'Фріланс', used:true},
+        {emoji:'🎁', name:'Подарунок', used:true},
+        {emoji:'📈', name:'Інвестиції', used:false},
+        {emoji:'🏦', name:'Відсотки', used:false},
+    ];
+    const expenseCategories = [
+        {emoji:'🍕', name:'Їжа', used:true},
+        {emoji:'🏠', name:'Оренда', used:true},
+        {emoji:'🎮', name:'Розваги', used:true},
+        {emoji:'🚗', name:'Транспорт', used:true},
+        {emoji:'🛍️', name:'Покупки', used:true},
+        {emoji:'💊', name:"Здоров'я", used:true},
+        {emoji:'☕', name:'Кава', used:true},
+        {emoji:'📱', name:'Підписки', used:true},
+        {emoji:'✈️', name:'Подорожі', used:false},
+    ];
+
+    const pieColors = ['#ff6b6b','#f5a623','#56e39f','#c77dff','#4ecdc4','#ffd166','#ef476f','#06d6a0','#118ab2'];
+
+    // ==================== NAVIGATION ====================
+    function navigate(page) {
+        const authPages = ['login','register'];
+        const appDiv = document.getElementById('app');
+        const loginDiv = document.getElementById('page-login');
+        const registerDiv = document.getElementById('page-register');
+
+        loginDiv.style.display = 'none';
+        registerDiv.style.display = 'none';
+
+        if(page === 'login') {
+            appDiv.style.display = 'none';
+            loginDiv.style.display = 'block';
+            return;
+        }
+        if(page === 'register') {
+            appDiv.style.display = 'none';
+            registerDiv.style.display = 'block';
+            return;
+        }
+
+        appDiv.style.display = 'flex';
+
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+        const target = document.getElementById('page-' + page);
+        if(target) target.classList.add('active');
+
+        const navMap = {dashboard:0, transactions:1, profile:2, settings:3};
+        const navItems = document.querySelectorAll('.nav-item');
+        if(navMap[page] !== undefined) navItems[navMap[page]].classList.add('active');
+    }
+
+    // ==================== TABS ====================
+    function switchTab(btn, tabId) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    // ==================== MODALS ====================
+    let activeCatType = 'income';
+    function openModal(id, extra) {
+        if(id === 'addTx') {
+            document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+        }
+        if(id === 'addCat') { activeCatType = extra || 'income'; }
+        document.getElementById('modal-'+id).classList.add('open');
+    }
+    function closeModal(id) {
+        document.getElementById('modal-'+id).classList.remove('open');
+    }
+
+    // Close on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', function(e) {
+            if(e.target === this) {
+                const id = this.id.replace('modal-','');
+                closeModal(id);
+            }
+        });
+    });
+
+    function setTxType(type) {
+        const inc = document.getElementById('toggle-income');
+        const exp = document.getElementById('toggle-expense');
+        inc.className = 'type-toggle-btn' + (type==='income'?' active-income':'');
+        exp.className = 'type-toggle-btn' + (type==='expense'?' active-expense':'');
+    }
+
+    function saveTx() {
+        closeModal('addTx');
+        renderRecentTx();
+        renderTxTable();
+    }
+
+    function checkDeleteConfirm() {
+        const val = document.getElementById('deleteConfirmInput').value;
+        const btn = document.getElementById('deleteConfirmBtn');
+        if(val === 'DELETE') {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+        } else {
+            btn.disabled = true;
+            btn.style.opacity = '0.4';
+        }
+    }
+
+    function confirmDelete() {
+        closeModal('deleteAccount');
+        navigate('login');
+    }
+
+    function saveCategory() {
+        const emoji = document.getElementById('catEmojiInput').value || '📌';
+        const name = document.getElementById('catNameInput').value;
+        if(!name) return;
+        const arr = activeCatType === 'income' ? incomeCategories : expenseCategories;
+        arr.push({emoji, name, used:false});
+        closeModal('addCat');
+        renderCategories();
+    }
+
+    let deletingTxId = null;
+    function deleteTx(id) {
+        deletingTxId = id;
+        openModal('deleteTx');
+    }
+    function confirmDeleteTx() {
+        const idx = txData.findIndex(t => t.id === deletingTxId);
+        if(idx > -1) txData.splice(idx,1);
+        closeModal('deleteTx');
+        renderTxTable();
+        renderRecentTx();
+    }
+
+    // ==================== PERIOD SWITCHER ====================
+    function setPeriod(btn, period) {
+        document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderBarChart(period);
+    }
+
+    // ==================== BAR CHART ====================
+    function renderBarChart(period) {
+        const data = {
+            day:   [{l:'Пн',i:1200,e:800},{l:'Вт',i:500,e:1100},{l:'Ср',i:2200,e:900},{l:'Чт',i:800,e:600},{l:'Пт',i:1800,e:1500},{l:'Сб',i:600,e:1800},{l:'Нд',i:400,e:700}],
+            week:  [{l:'Т1',i:6200,e:4100},{l:'Т2',i:8500,e:5300},{l:'Т3',i:5100,e:6200},{l:'Т4',i:9800,e:4900}],
+            month: [{l:'Січ',i:22000,e:15000},{l:'Лют',i:19000,e:12000},{l:'Бер',i:25000,e:18000},{l:'Кві',i:21000,e:16000},{l:'Тра',i:28000,e:13000},{l:'Чер',i:28500,e:14180}],
+            year:  [{l:'2023',i:240000,e:198000},{l:'2024',i:285000,e:210000},{l:'2025',i:168000,e:85000}],
+        };
+        const items = data[period] || data.week;
+        const maxVal = Math.max(...items.map(d => Math.max(d.i,d.e)));
+        const H = 150;
+        const chart = document.getElementById('barChart');
+        const labels = document.getElementById('barLabels');
+        chart.innerHTML = '';
+        labels.innerHTML = '';
+        items.forEach(item => {
+            const iH = Math.round((item.i / maxVal) * H);
+            const eH = Math.round((item.e / maxVal) * H);
+            const grp = document.createElement('div');
+            grp.className = 'bar-group';
+            grp.innerHTML = `<div class="bar-wrap"><div class="bar income" style="height:${iH}px" title="Дохід: ₴${item.i.toLocaleString()}"></div><div class="bar expense" style="height:${eH}px" title="Витрата: ₴${item.e.toLocaleString()}"></div></div>`;
+            chart.appendChild(grp);
+            const lbl = document.createElement('div');
+            lbl.style.flex = '1';
+            lbl.style.textAlign = 'center';
+            lbl.style.fontSize = '6px';
+            lbl.style.color = 'var(--text2)';
+            lbl.textContent = item.l;
+            labels.appendChild(lbl);
+        });
+    }
+
+    // ==================== PIE CHART ====================
+    function renderPieChart() {
+        const cats = [
+            {name:'Їжа', pct:38, color:pieColors[0]},
+            {name:'Оренда', pct:22, color:pieColors[1]},
+            {name:'Розваги', pct:12, color:pieColors[2]},
+            {name:'Покупки', pct:10, color:pieColors[3]},
+            {name:'Транспорт', pct:7, color:pieColors[4]},
+            {name:'Інше', pct:11, color:pieColors[5]},
+        ];
+        const canvas = document.getElementById('pieChart');
+        if(!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let angle = -Math.PI/2;
+        const cx=70,cy=70,r=62,ir=32;
+        ctx.clearRect(0,0,140,140);
+        cats.forEach(cat => {
+            const sweep = (cat.pct/100)*Math.PI*2;
+            ctx.beginPath();
+            ctx.moveTo(cx,cy);
+            ctx.arc(cx,cy,r,angle,angle+sweep);
+            ctx.closePath();
+            ctx.fillStyle = cat.color;
+            ctx.fill();
+            ctx.strokeStyle = '#1a1a2e';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            angle += sweep;
+        });
+        ctx.beginPath();
+        ctx.arc(cx,cy,ir,0,Math.PI*2);
+        ctx.fillStyle = '#1a1a2e';
+        ctx.fill();
+
+        const legend = document.getElementById('pieLegend');
+        legend.innerHTML = cats.map(c => `
+    <div class="pie-row">
+      <div class="pie-dot" style="background:${c.color}"></div>
+      <span class="pie-name">${c.name}</span>
+      <span class="pie-pct">${c.pct}%</span>
+    </div>
+  `).join('');
+    }
+
+    // ==================== RECENT TX ====================
+    function renderRecentTx() {
+        const container = document.getElementById('recentTx');
+        if(!container) return;
+        const recent = txData.slice(0,7);
+        container.innerHTML = recent.map(tx => `
+    <div class="tx-item">
+      <div class="tx-icon">${tx.cat.split(' ')[0]}</div>
+      <div class="tx-info">
+        <div class="tx-name">${tx.name}</div>
+        <div class="tx-meta">${tx.cat} · ${tx.date}</div>
+      </div>
+      <div class="tx-amount ${tx.amount > 0 ? 'plus':'minus'}">
+        ${tx.amount > 0 ? '+':''} ₴${Math.abs(tx.amount).toLocaleString()}
+      </div>
+    </div>
+  `).join('');
+    }
+
+    // ==================== TX TABLE ====================
+    function renderTxTable(data) {
+        const rows = data || txData;
+        const tbody = document.getElementById('txTableBody');
+        if(!tbody) return;
+        tbody.innerHTML = rows.map(tx => `
+    <tr>
+      <td><div class="td-cat"><span style="font-size:18px">${tx.cat.split(' ')[0]}</span>${tx.cat.split(' ').slice(1).join(' ')}</div></td>
+      <td style="color:var(--text2);font-size:7px;">${tx.comment || '—'}</td>
+      <td><span class="type-badge ${tx.type}">${tx.type==='income'?'💚 Дохід':'❤️ Витрата'}</span></td>
+      <td style="color:var(--text2)">${tx.date}</td>
+      <td class="tx-amount ${tx.amount>0?'plus':'minus'}" style="font-size:10px;">${tx.amount>0?'+':''}₴${Math.abs(tx.amount).toLocaleString()}</td>
+      <td>
+        <div class="action-btns">
+          <button class="icon-btn" title="Редагувати" onclick="openModal('addTx')">✏️</button>
+          <button class="icon-btn danger" title="Видалити" onclick="deleteTx(${tx.id})">🗑️</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+    }
+
+    function filterTx() {
+        const search = document.getElementById('searchInput')?.value.toLowerCase() || '';
+        const type = document.getElementById('typeFilter')?.value || '';
+        const cat = document.getElementById('catFilter')?.value || '';
+        const filtered = txData.filter(tx => {
+            const matchSearch = !search || tx.name.toLowerCase().includes(search) || (tx.comment||'').toLowerCase().includes(search);
+            const matchType = !type || tx.type === type;
+            const matchCat = !cat || tx.cat.includes(cat.split(' ').slice(1).join(' '));
+            return matchSearch && matchType && matchCat;
+        });
+        renderTxTable(filtered);
+    }
+
+    // ==================== CATEGORIES ====================
+    function renderCategories() {
+        const renderList = (cats, container) => {
+            const el = document.getElementById(container);
+            if(!el) return;
+            el.innerHTML = cats.map((c,i) => `
+      <div class="cat-row">
+        <span class="cat-emoji">${c.emoji}</span>
+        <span class="cat-name">${c.name}</span>
+        <div class="cat-actions">
+          <button class="icon-btn" title="Редагувати" onclick="alert('Редагувати: ${c.name}')">✏️</button>
+          ${c.used
+                ? `<div class="tooltip-wrap"><button class="icon-btn disabled" disabled>🗑️</button><div class="tooltip">⚠️ Неможливо видалити категорію,<br>оскільки вона використовується<br>в існуючих записах</div></div>`
+                : `<button class="icon-btn danger" onclick="deleteCategory('${container}',${i})">🗑️</button>`
+            }
+        </div>
+      </div>
+    `).join('');
+        };
+        renderList(incomeCategories, 'incomeCats');
+        renderList(expenseCategories, 'expenseCats');
+    }
+
+    function deleteCategory(type, idx) {
+        if(type === 'incomeCats') incomeCategories.splice(idx,1);
+        else expenseCategories.splice(idx,1);
+        renderCategories();
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('load', () => {
+        document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+        renderBarChart('week');
+        setTimeout(renderPieChart, 100);
+        renderRecentTx();
+        renderTxTable();
+        renderCategories();
+    });
+</script>
+</body>
+</html>
